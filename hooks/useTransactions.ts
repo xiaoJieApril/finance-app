@@ -14,7 +14,7 @@ import {
 } from '../services/offlineStore';
 import { getZeroSpendDays, getZeroSpendSettings, reconcileZeroSpendDays, setZeroSpendEnabled, syncZeroSpendUser } from '../services/zeroSpendStore';
 import { Category, Transaction } from '../type';
-import { deletePlannedExpense, getPlanningData, linkExpenseToPlan, savePlannedExpense, syncPlanningUser, unlinkExpenseFromPlan, updateFinancialGoal } from '../services/planningStore';
+import { deletePlannedExpense, getPlanningData, linkExpenseToPlan, saveMonthlySpendingBudget, savePlannedExpense, setPlanIncludedInSummary, syncPlanningUser, unlinkExpenseFromPlan, updateFinancialGoal, updateHomeCalculationSettings } from '../services/planningStore';
 
 export const useTransactions = () => {
   const queryClient = useQueryClient();
@@ -155,6 +155,18 @@ export const useTransactions = () => {
   }, onSuccess: () => { if (userId) { queryClient.invalidateQueries({ queryKey: ['planning', userId] }); void syncPlanningUser(userId); } } });
   const unlinkPlanTransaction = useMutation({ mutationFn: async (linkId: string) => { if (!userId) throw new Error('请先登录。'); return unlinkExpenseFromPlan(userId, linkId); }, onSuccess: () => { if (userId) { queryClient.invalidateQueries({ queryKey: ['planning', userId] }); void syncPlanningUser(userId); } } });
   const updateGoal = useMutation({ mutationFn: async (values: { kind: 'investment' | 'emergency_fund'; balance: number; target: number | null }) => { if (!userId) throw new Error('请先登录。'); return updateFinancialGoal(userId, values.kind, values.balance, values.target); }, onSuccess: () => { if (userId) { queryClient.invalidateQueries({ queryKey: ['planning', userId] }); void syncPlanningUser(userId); } } });
+  const updateHomeSettings = useMutation({
+    mutationFn: async (values: { daily_allowance_enabled?: boolean; planned_expense_deduction_enabled?: boolean }) => { if (!userId) throw new Error('请先登录。'); return updateHomeCalculationSettings(userId, values); },
+    onSuccess: () => { if (userId) { queryClient.invalidateQueries({ queryKey: ['planning', userId] }); void syncPlanningUser(userId).then(() => queryClient.invalidateQueries({ queryKey: ['planning', userId] })); } },
+  });
+  const updateMonthlyBudget = useMutation({
+    mutationFn: async (values: { month: string; monthly_budget: number; weekday_allowance: number; weekend_allowance: number }) => { if (!userId) throw new Error('请先登录。'); return saveMonthlySpendingBudget(userId, values); },
+    onSuccess: () => { if (userId) { queryClient.invalidateQueries({ queryKey: ['planning', userId] }); void syncPlanningUser(userId).then(() => queryClient.invalidateQueries({ queryKey: ['planning', userId] })); } },
+  });
+  const updatePlanSummarySelection = useMutation({
+    mutationFn: async (values: { id: string; included: boolean }) => { if (!userId) throw new Error('请先登录。'); return setPlanIncludedInSummary(userId, values.id, values.included); },
+    onSuccess: () => { if (userId) { queryClient.invalidateQueries({ queryKey: ['planning', userId] }); void syncPlanningUser(userId).then(() => queryClient.invalidateQueries({ queryKey: ['planning', userId] })); } },
+  });
 
-  return { userId, fetchTransactions, fetchCategories, fetchZeroSpendSettings, fetchZeroSpendDays, fetchPlanning, savePlan, removePlan, linkPlanTransaction, unlinkPlanTransaction, updateGoal, toggleZeroSpend, addTransaction, updateTransaction, deleteTransaction, addCategory, updateCategory, archiveCategory };
+  return { userId, fetchTransactions, fetchCategories, fetchZeroSpendSettings, fetchZeroSpendDays, fetchPlanning, savePlan, removePlan, linkPlanTransaction, unlinkPlanTransaction, updateGoal, updateHomeSettings, updateMonthlyBudget, updatePlanSummarySelection, toggleZeroSpend, addTransaction, updateTransaction, deleteTransaction, addCategory, updateCategory, archiveCategory };
 };

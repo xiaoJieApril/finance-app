@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Plus, TrendingUp, Wallet, X } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SyncIndicator } from '../../components/ledger';
 import { useTransactions } from '../../hooks/useTransactions';
@@ -14,7 +14,7 @@ const NO_LINKS: PlannedExpenseLink[] = [];
 const NO_TRANSACTIONS: Transaction[] = [];
 
 export default function PlanningScreen() {
-  const { userId, fetchPlanning, fetchTransactions, fetchCategories, savePlan, removePlan, linkPlanTransaction, unlinkPlanTransaction, updateGoal } = useTransactions();
+  const { userId, fetchPlanning, fetchTransactions, fetchCategories, savePlan, removePlan, linkPlanTransaction, unlinkPlanTransaction, updateGoal, updatePlanSummarySelection } = useTransactions();
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12));
   const [planModal, setPlanModal] = useState(false);
   const [editing, setEditing] = useState<PlannedExpense | null>(null);
@@ -94,6 +94,7 @@ export default function PlanningScreen() {
         const linked = linkedByPlan.get(plan.id) ?? []; const spent = linked.reduce((sum, item) => sum + item.amount, 0); const remaining = plan.amount - spent;
         return <View key={plan.id} className="mb-3 rounded-[22px] border border-[#DCE7E0] bg-white p-4">
           <View className="flex-row items-start"><View className="flex-1"><Text className="text-base font-bold text-[#183C32]">{plan.title}</Text><Text className="mt-1 text-xs text-[#5D6D63]">{category?.name ?? '已归档类别'} · 预估 {money(plan.amount)}</Text></View><Text className="text-base font-bold text-[#183C32]">{money(remaining)}</Text></View>
+          <View className="mt-3 flex-row items-center justify-between border-t border-[#EDF1EE] pt-2"><Text className="text-xs font-medium text-[#5D6D63]">计入主页计划扣减</Text><Switch value={plan.include_in_summary} onValueChange={(included) => updatePlanSummarySelection.mutate({ id: plan.id, included })} disabled={updatePlanSummarySelection.isPending} trackColor={{ false: '#DCE7E0', true: '#A7C7AE' }} thumbColor={plan.include_in_summary ? '#477A60' : '#FFFFFF'} accessibilityLabel={`将${plan.title}计入主页计划扣减`} /></View>
           <View className="mt-3 flex-row items-center justify-between border-t border-[#EDF1EE] pt-3"><Text className="text-xs text-[#5D6D63]">已花 {money(spent)} · 剩余</Text><View className="flex-row items-center"><TouchableOpacity onPress={() => { setLinkPlanId(plan.id); }} className="mr-2 rounded-full bg-[#EAF1EC] px-3 py-2"><Text className="text-[11px] font-semibold text-[#477A60]">关联交易{linked.length ? ` (${linked.length})` : ''}</Text></TouchableOpacity><TouchableOpacity onPress={() => openEdit(plan)} className="px-2 py-2"><Text className="text-[11px] font-semibold text-[#477A60]">编辑</Text></TouchableOpacity><TouchableOpacity onPress={() => confirmDelete(plan)} className="px-2 py-2"><Text className="text-[11px] font-semibold text-[#B65C51]">删除</Text></TouchableOpacity></View></View>
         </View>;
       }) : <View className="mb-3 rounded-[20px] border border-dashed border-[#C8D6CD] px-4 py-6"><Text className="text-center text-sm font-semibold text-[#183C32]">这个月还没有预期支出</Text><Text className="mt-1 text-center text-xs text-[#5D6D63]">添加一项计划，之后可关联实际支出。</Text></View>}

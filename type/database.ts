@@ -84,9 +84,9 @@ export type Database = {
         Relationships: [];
       };
       planned_expenses: {
-        Row: { id: string; user_id: string; month: string; title: string; amount: number; category_id: string; updated_at: string; deleted_at: string | null };
-        Insert: { id: string; user_id: string; month: string; title: string; amount: number; category_id: string; updated_at?: string; deleted_at?: string | null };
-        Update: { month?: string; title?: string; amount?: number; category_id?: string; updated_at?: string; deleted_at?: string | null };
+        Row: { id: string; user_id: string; month: string; title: string; amount: number; category_id: string; include_in_summary: boolean; updated_at: string; deleted_at: string | null };
+        Insert: { id: string; user_id: string; month: string; title: string; amount: number; category_id: string; include_in_summary?: boolean; updated_at?: string; deleted_at?: string | null };
+        Update: { month?: string; title?: string; amount?: number; category_id?: string; include_in_summary?: boolean; updated_at?: string; deleted_at?: string | null };
         Relationships: [{ foreignKeyName: 'planned_expenses_category_user_id_fkey'; columns: ['category_id', 'user_id']; isOneToOne: false; referencedRelation: 'categories'; referencedColumns: ['id', 'user_id'] }];
       };
       planned_expense_transactions: {
@@ -102,6 +102,18 @@ export type Database = {
         Row: { user_id: string; kind: 'investment' | 'emergency_fund'; balance: number; target: number | null; updated_at: string };
         Insert: { user_id: string; kind: 'investment' | 'emergency_fund'; balance?: number; target?: number | null; updated_at?: string };
         Update: { balance?: number; target?: number | null; updated_at?: string };
+        Relationships: [];
+      };
+      home_calculation_settings: {
+        Row: { user_id: string; daily_allowance_enabled: boolean; planned_expense_deduction_enabled: boolean; updated_at: string };
+        Insert: { user_id: string; daily_allowance_enabled?: boolean; planned_expense_deduction_enabled?: boolean; updated_at?: string };
+        Update: { daily_allowance_enabled?: boolean; planned_expense_deduction_enabled?: boolean; updated_at?: string };
+        Relationships: [];
+      };
+      monthly_spending_budgets: {
+        Row: { user_id: string; month: string; monthly_budget: number; weekday_allowance: number; weekend_allowance: number; updated_at: string };
+        Insert: { user_id: string; month: string; monthly_budget: number; weekday_allowance: number; weekend_allowance: number; updated_at?: string };
+        Update: { monthly_budget?: number; weekday_allowance?: number; weekend_allowance?: number; updated_at?: string };
         Relationships: [];
       };
     };

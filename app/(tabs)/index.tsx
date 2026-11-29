@@ -8,13 +8,26 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SyncIndicator, TransactionRow } from '../../components/ledger';
 import { useTransactions } from '../../hooks/useTransactions';
 import { toDateKey } from '../../services/dateUtils';
+import { MonthlySpendingBudget, PlannedExpense, PlannedExpenseLink } from '../../services/planningStore';
+import { Transaction } from '../../type';
 
 const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+const NO_PLANS: PlannedExpense[] = [];
+const NO_LINKS: PlannedExpenseLink[] = [];
+const NO_BUDGETS: MonthlySpendingBudget[] = [];
+const NO_TRANSACTIONS: Transaction[] = [];
+const money = (amount: number) => `RM ${amount.toFixed(2)}`;
 
 export default function LedgerScreen() {
   const router = useRouter();
-  const { userId, fetchTransactions, fetchZeroSpendDays } = useTransactions();
-  const transactions = fetchTransactions.data ?? [];
+  const { userId, fetchTransactions, fetchZeroSpendDays, fetchPlanning } = useTransactions();
+  const transactions = fetchTransactions.data ?? NO_TRANSACTIONS;
+  const plans = fetchPlanning.data?.plans ?? NO_PLANS;
+  const planLinks = fetchPlanning.data?.links ?? NO_LINKS;
+  const budgets = fetchPlanning.data?.budgets ?? NO_BUDGETS;
+  const homeSettings = fetchPlanning.data?.homeSettings;
+  const dailyAllowanceEnabled = homeSettings?.daily_allowance_enabled ?? false;
+  const planDeductionEnabled = homeSettings?.planned_expense_deduction_enabled ?? false;
   const zeroSpendDates = useMemo(() => new Set((fetchZeroSpendDays.data ?? []).map((day) => day.local_date)), [fetchZeroSpendDays.data]);
   const [displayedMonth, setDisplayedMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12));
   const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()));
@@ -36,6 +49,24 @@ export default function LedgerScreen() {
     return totals;
   }, { income: 0, expense: 0 }), [transactions, year]);
   const summaryTotals = summaryPeriod === 'month' ? monthlyTotals : yearlyTotals;
+  const actualBalance = summaryTotals.income - summaryTotals.expense;
+  const plannedDeduction = useMemo(() => {
+    const relevantPlans = plans.filter((plan) => {
+      if (!plan.include_in_summary) return false;
+      const planDate = new Date(`${plan.month.slice(0, 7)}-01T12:00:00`);
+      return planDate.getFullYear() === year && (summaryPeriod === 'year' || planDate.getMonth() === month);
+    });
+    const transactionById = new Map(transactions.map((transaction) => [transaction.id, transaction]));
+    return relevantPlans.reduce((total, plan) => {
+      const spent = planLinks.reduce((sum, link) => {
+        if (link.planned_expense_id !== plan.id) return sum;
+        const transaction = transactionById.get(link.transaction_id);
+        return transaction && !transaction.deleted_at && transaction.category?.type === 'expense' ? sum + transaction.amount : sum;
+      }, 0);
+      return total + Math.max(plan.amount - spent, 0);
+    }, 0);
+  }, [plans, planLinks, transactions, year, month, summaryPeriod]);
+  const plannedBalance = actualBalance - plannedDeduction;
   const appVersion = Constants.expoConfig?.version ?? '1.0.2';
 
   useEffect(() => {
@@ -51,7 +82,6 @@ export default function LedgerScreen() {
     await AsyncStorage.setItem('finance-app-dismissed-release-version', appVersion).catch(() => undefined);
   };
   const calendarWeeks = useMemo(() => makeCalendarWeeks(year, month), [year, month]);
-  const todayKey = toDateKey(new Date());
 
   const expensesByDate = useMemo(() => {
     const totals: Record<string, number> = {};
@@ -62,6 +92,13 @@ export default function LedgerScreen() {
     }
     return totals;
   }, [transactions]);
+  const today = new Date();
+  const todayKey = toDateKey(today);
+  const todayMonthKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+  const todayBudget = budgets.find((item) => item.month.slice(0, 7) === todayMonthKey);
+  const todayAllowance = todayBudget ? (today.getDay() === 0 || today.getDay() === 6 ? todayBudget.weekend_allowance : todayBudget.weekday_allowance) : 0;
+  const todayExpense = expensesByDate[todayKey] ?? 0;
+  const todayRemaining = todayAllowance - todayExpense;
 
   const selectedTransactions = useMemo(() => transactions
     .filter((transaction) => toDateKey(new Date(transaction.date)) === selectedDate)
@@ -106,10 +143,41 @@ export default function LedgerScreen() {
             </View>
             <View className="flex-1 pl-2">
               <Text className="text-[10px] font-medium text-[#5D6D63]">结余</Text>
-              <Text className="mt-1 text-sm font-bold text-[#183C32]" numberOfLines={1}>RM {(summaryTotals.income - summaryTotals.expense).toFixed(2)}</Text>
+              <Text className="mt-1 text-sm font-bold text-[#183C32]" numberOfLines={1}>{money(actualBalance)}</Text>
             </View>
           </View>
+          {planDeductionEnabled && (
+            <View className="mt-4 flex-row items-center justify-between border-t border-[#E7EEE9] pt-3">
+              <View>
+                <Text className="text-[10px] font-medium text-[#5D6D63]">已扣勾选计划</Text>
+                <Text className="mt-1 text-xs font-semibold text-[#B65C51]">−{money(plannedDeduction)}</Text>
+              </View>
+              <View className="items-end">
+                <Text className="text-[10px] font-medium text-[#5D6D63]">计划后结余</Text>
+                <Text className={`mt-1 text-sm font-bold ${plannedBalance < 0 ? 'text-[#B65C51]' : 'text-[#477A60]'}`}>{money(plannedBalance)}</Text>
+              </View>
+            </View>
+          )}
         </View>
+
+        {dailyAllowanceEnabled && (
+          <TouchableOpacity onPress={() => router.push('/settings' as never)} activeOpacity={0.9} className="mt-3 rounded-[22px] border border-[#DCE7E0] bg-white px-4 py-4">
+            <View className="mb-3 flex-row items-center justify-between">
+              <View>
+                <Text className="text-sm font-bold text-[#183C32]">今日可花</Text>
+                <Text className="mt-1 text-[10px] text-[#5D6D63]">{today.getDay() === 0 || today.getDay() === 6 ? '周末额度' : '工作日额度'} · {today.getMonth() + 1}月{today.getDate()}日</Text>
+              </View>
+              <Text className={`text-xl font-bold ${todayRemaining < 0 ? 'text-[#B65C51]' : 'text-[#477A60]'}`} numberOfLines={1}>{money(todayRemaining)}</Text>
+            </View>
+            {todayBudget ? (
+              <View className="flex-row border-t border-[#E7EEE9] pt-3">
+                <View className="flex-1"><Text className="text-[10px] text-[#5D6D63]">今日额度</Text><Text className="mt-1 text-xs font-bold text-[#183C32]">{money(todayAllowance)}</Text></View>
+                <View className="flex-1"><Text className="text-[10px] text-[#5D6D63]">今日支出</Text><Text className="mt-1 text-xs font-bold text-[#B65C51]">{money(todayExpense)}</Text></View>
+                <View className="flex-1 items-end"><Text className="text-[10px] text-[#5D6D63]">{todayRemaining < 0 ? '超出额度' : '剩余可花'}</Text><Text className={`mt-1 text-xs font-bold ${todayRemaining < 0 ? 'text-[#B65C51]' : 'text-[#477A60]'}`}>{money(Math.abs(todayRemaining))}</Text></View>
+              </View>
+            ) : <Text className="border-t border-[#E7EEE9] pt-3 text-xs font-semibold text-[#477A60]">还没有设置本月额度 · 点此设置</Text>}
+          </TouchableOpacity>
+        )}
 
         <View className="mt-6 rounded-[24px] border border-[#DCE7E0] bg-white px-3 pb-3 pt-4">
           <View className="mb-3 flex-row items-center justify-between px-1">

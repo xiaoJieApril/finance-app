@@ -159,7 +159,7 @@ export default function CategoriesScreen() {
         <TouchableOpacity activeOpacity={1} onPress={() => setMenuVisible(false)} className="flex-1 justify-end bg-black/35">
           <View className="rounded-t-[28px] bg-[#F4F7F4] p-5 pb-9">
             <Text className="mb-4 text-lg font-bold text-[#183C32]">账户</Text>
-            <TouchableOpacity onPress={() => { setMenuVisible(false); router.push('/settings'); }} className="mb-3 flex-row items-center rounded-2xl bg-[#EAF1EC] p-4">
+            <TouchableOpacity onPress={() => { setMenuVisible(false); router.push('/settings' as never); }} className="mb-3 flex-row items-center rounded-2xl bg-[#EAF1EC] p-4">
               <Settings size={19} color="#183C32" />
               <Text className="ml-3 font-semibold text-[#183C32]">设置</Text>
             </TouchableOpacity>
