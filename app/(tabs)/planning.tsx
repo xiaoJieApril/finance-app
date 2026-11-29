@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, Plus, TrendingUp, Wallet, X } from 'lucide-r
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { SyncIndicator } from '../../components/ledger';
+import { SettingsButton, SyncIndicator } from '../../components/ledger';
 import { useTransactions } from '../../hooks/useTransactions';
 import { FinancialGoal, PlannedExpense, PlannedExpenseLink } from '../../services/planningStore';
 import { Category, Transaction } from '../../type';
@@ -83,7 +83,7 @@ export default function PlanningScreen() {
   if (!userId || fetchPlanning.isLoading || fetchTransactions.isLoading || fetchCategories.isLoading) return <View className="flex-1 items-center justify-center bg-[#F4F7F4]"><ActivityIndicator color="#477A60" /></View>;
   return <SafeAreaView className="flex-1 bg-[#F4F7F4]" edges={['top']}>
     <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingBottom: 30 }} showsVerticalScrollIndicator={false}>
-      <View className="pt-4"><Text className="text-3xl font-bold tracking-tight text-[#183C32]">计划</Text><View className="mt-2"><SyncIndicator /></View></View>
+      <View className="flex-row items-center justify-between pt-4"><View><Text className="text-3xl font-bold tracking-tight text-[#183C32]">计划</Text><View className="mt-2"><SyncIndicator /></View></View><SettingsButton /></View>
       <View className="mt-5 rounded-[24px] bg-[#183C32] p-5">
         <View className="flex-row items-center justify-between"><TouchableOpacity onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1, 12))} className="h-9 w-9 items-center justify-center rounded-full bg-white/10"><ChevronLeft size={19} color="white" /></TouchableOpacity><View className="items-center"><Text className="text-base font-bold text-white">{month.getFullYear()}年{month.getMonth() + 1}月计划</Text>{currentMonthKey.slice(0, 7) !== monthKey(new Date()).slice(0, 7) && <TouchableOpacity onPress={() => setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12))}><Text className="mt-1 text-[11px] font-semibold text-[#D7E979]">回到本月</Text></TouchableOpacity>}</View><TouchableOpacity onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1, 12))} className="h-9 w-9 items-center justify-center rounded-full bg-white/10"><ChevronRight size={19} color="white" /></TouchableOpacity></View>
         <View className="mt-5 flex-row"><View className="flex-1"><Text className="text-[11px] text-white/65">计划金额</Text><Text className="mt-1 text-lg font-bold text-white">{money(plannedTotal)}</Text></View><View className="flex-1"><Text className="text-[11px] text-white/65">已关联支出</Text><Text className="mt-1 text-lg font-bold text-[#D7E979]">{money(spentTotal)}</Text></View><View className="flex-1"><Text className="text-[11px] text-white/65">计划剩余</Text><Text className="mt-1 text-lg font-bold text-white">{money(plannedTotal - spentTotal)}</Text></View></View>

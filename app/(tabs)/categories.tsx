@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { SyncIndicator } from '../../components/ledger';
+import { SettingsButton, SyncIndicator } from '../../components/ledger';
 import { useTransactions } from '../../hooks/useTransactions';
 import { supabase } from '../../services/supabase';
 import { Category } from '../../type';
@@ -91,9 +91,12 @@ export default function CategoriesScreen() {
           <Text className="text-3xl font-bold tracking-tight text-[#183C32]">类别</Text>
           <View className="mt-2"><SyncIndicator /></View>
         </View>
-        <TouchableOpacity onPress={() => setMenuVisible(true)} className="h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]" accessibilityLabel="账户菜单">
-          <LogOut size={19} color="#183C32" />
-        </TouchableOpacity>
+        <View className="flex-row items-center">
+          <SettingsButton />
+          <TouchableOpacity onPress={() => setMenuVisible(true)} className="ml-2 h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]" accessibilityLabel="账户菜单">
+            <LogOut size={19} color="#183C32" />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingBottom: 30 }} showsVerticalScrollIndicator={false}>

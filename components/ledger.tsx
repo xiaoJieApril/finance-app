@@ -1,4 +1,5 @@
-import { BriefcaseBusiness, CarFront, Circle, Coffee, HeartPulse, House, ShoppingBag, Sparkles, Wallet } from 'lucide-react-native';
+import { BriefcaseBusiness, CarFront, Circle, Coffee, HeartPulse, House, Settings, ShoppingBag, Sparkles, Wallet } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { useSyncStore } from '../store/useSyncStore';
@@ -35,6 +36,20 @@ export function SyncIndicator() {
   if (status === 'offline') return <Text className="text-xs text-[#B65C51]">{pendingCount > 0 ? `云端暂不可用 · ${pendingCount} 项待同步` : '云端暂不可用'}</Text>;
   if (pendingCount > 0) return <Text className="text-xs text-[#5D6D63]">{pendingCount} 项待同步</Text>;
   return <Text className="text-xs text-[#5D6D63]">已同步</Text>;
+}
+
+export function SettingsButton() {
+  const router = useRouter();
+  return (
+    <TouchableOpacity
+      onPress={() => router.push('/settings' as never)}
+      accessibilityRole="button"
+      accessibilityLabel="打开设置"
+      className="h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]"
+    >
+      <Settings size={19} color={palette.ink} />
+    </TouchableOpacity>
+  );
 }
 
 export function TransactionRow({ transaction, onPress, showDate = false }: {
