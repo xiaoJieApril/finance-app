@@ -1,7 +1,7 @@
-import { BriefcaseBusiness, CarFront, Circle, Coffee, HeartPulse, House, Settings, ShoppingBag, Sparkles, Wallet } from 'lucide-react-native';
+import { BriefcaseBusiness, CarFront, Circle, Coffee, FileBarChart2, HeartPulse, House, Menu, Settings, ShoppingBag, Sparkles, Wallet, X, Bell } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import { useSyncStore } from '../store/useSyncStore';
 import { Category, Transaction } from '../type';
 
@@ -38,18 +38,38 @@ export function SyncIndicator() {
   return <Text className="text-xs text-[#5D6D63]">已同步</Text>;
 }
 
-export function SettingsButton() {
+export function NavigationActions() {
   const router = useRouter();
+  const [visible, setVisible] = React.useState(false);
+  const navigate = (path: string) => { setVisible(false); router.push(path as never); };
   return (
-    <TouchableOpacity
-      onPress={() => router.push('/settings' as never)}
-      accessibilityRole="button"
-      accessibilityLabel="打开设置"
-      className="h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]"
-    >
-      <Settings size={19} color={palette.ink} />
-    </TouchableOpacity>
+    <View className="flex-row items-center gap-2">
+      <TouchableOpacity onPress={() => setVisible(true)} accessibilityRole="button" accessibilityLabel="打开侧边导航" className="h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]">
+        <Menu size={20} color={palette.ink} />
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => navigate('/settings')} accessibilityRole="button" accessibilityLabel="打开设置" className="h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]">
+        <Settings size={19} color={palette.ink} />
+      </TouchableOpacity>
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={() => setVisible(false)}>
+        <View className="flex-1 flex-row bg-black/35">
+          <View className="h-full w-[82%] max-w-[340px] bg-[#F4F7F4] px-5 pb-10 pt-14">
+            <View className="mb-7 flex-row items-center justify-between">
+              <View><Text className="text-2xl font-bold text-[#183C32]">理财账本</Text><Text className="mt-1 text-xs text-[#5D6D63]">导航菜单</Text></View>
+              <TouchableOpacity onPress={() => setVisible(false)} className="h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]}"><X size={19} color={palette.ink} /></TouchableOpacity>
+            </View>
+            <DrawerItem icon={<FileBarChart2 size={20} color={palette.moss} />} label="财务报告" onPress={() => navigate('/reports')} />
+            <DrawerItem icon={<Bell size={20} color={palette.moss} />} label="通知中心" onPress={() => navigate('/notifications')} />
+            <DrawerItem icon={<Settings size={20} color={palette.moss} />} label="设置" onPress={() => navigate('/settings')} />
+          </View>
+          <Pressable accessibilityLabel="关闭侧边导航" onPress={() => setVisible(false)} className="flex-1" />
+        </View>
+      </Modal>
+    </View>
   );
+}
+
+function DrawerItem({ icon, label, onPress }: { icon: React.ReactNode; label: string; onPress: () => void }) {
+  return <TouchableOpacity onPress={onPress} className="mb-2 flex-row items-center rounded-2xl bg-white px-4 py-4"><View className="mr-3">{icon}</View><Text className="text-[15px] font-semibold text-[#183C32]">{label}</Text></TouchableOpacity>;
 }
 
 export function TransactionRow({ transaction, onPress, showDate = false }: {

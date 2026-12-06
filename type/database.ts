@@ -116,6 +116,12 @@ export type Database = {
         Update: { monthly_budget?: number; weekday_allowance?: number; weekend_allowance?: number; updated_at?: string };
         Relationships: [];
       };
+      financial_report_notifications: {
+        Row: { id: string; user_id: string; kind: 'week' | 'month' | 'year'; period_start: string; period_end: string; title: string; body: string; created_at: string; read_at: string | null };
+        Insert: { id: string; user_id: string; kind: 'week' | 'month' | 'year'; period_start: string; period_end: string; title: string; body: string; created_at?: string; read_at?: string | null };
+        Update: { read_at?: string | null };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: { [_ in never]: never };

@@ -4,7 +4,7 @@ import { Session } from '@supabase/supabase-js';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import * as Updates from 'expo-updates';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, LogBox, Platform, Text, TouchableOpacity, View } from 'react-native';
 import { supabase } from '../services/supabase';
 import { getPendingCount, syncUser } from '../services/offlineStore';
@@ -12,11 +12,18 @@ import { useSyncStore } from '../store/useSyncStore';
 import { getZeroSpendPendingCount, reconcileZeroSpendDays, syncZeroSpendUser } from '../services/zeroSpendStore';
 import { registerZeroSpendBackgroundTask } from '../services/zeroSpendBackground';
 import { getPlanningPendingCount, syncPlanningUser } from '../services/planningStore';
+import * as Notifications from 'expo-notifications';
+import { markReportNotificationRead, requestAndScheduleReportNotifications, syncReportNotifications } from '../services/reportNotifications';
+import { dateKey } from '../services/reporting';
 
 // 隱藏不必要的樣式警告
 LogBox.ignoreLogs([
   '"shadow*" style props are deprecated. Use "boxShadow".',
 ]);
+
+if (Platform.OS !== 'web') Notifications.setNotificationHandler({
+  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+});
 
 const queryClient = new QueryClient();
 
@@ -106,6 +113,9 @@ function SyncCoordinator({ userId }: { userId: string | null }) {
     let active = true;
     void registerZeroSpendBackgroundTask().catch(() => undefined);
     const synchronize = async () => {
+      void requestAndScheduleReportNotifications();
+      await syncReportNotifications(userId).catch(() => undefined);
+      if (active) client.invalidateQueries({ queryKey: ['report-notifications', userId] });
       await syncUser(userId);
       await syncPlanningUser(userId);
       await reconcileZeroSpendDays(userId).catch(() => undefined);
@@ -167,6 +177,35 @@ export default function RootLayout() {
   const [isInitialized, setIsInitialized] = useState(false);
   const router = useRouter();
   const segments = useSegments(); // 用來獲取當前的路由層級
+  const handledNotification = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const openReports = async (response: Notifications.NotificationResponse | null) => {
+      if (!response) return;
+      const kind = response.notification.request.content.data?.reportKind;
+      if (kind !== 'week' && kind !== 'month' && kind !== 'year') return;
+      const responseKey = `${response.notification.request.identifier}:${response.notification.date}`;
+      if (handledNotification.current === responseKey) return;
+      const userId = (await supabase.auth.getSession()).data.session?.user.id;
+      if (!userId) return;
+      handledNotification.current = responseKey;
+      const rows = await syncReportNotifications(userId);
+      const latest = rows.find((row) => row.kind === kind);
+      const deliveredAt = response?.notification.date ? new Date(response.notification.date) : new Date();
+      let start = latest?.period_start;
+      if (kind === 'week') { deliveredAt.setDate(deliveredAt.getDate() - 6); start = dateKey(deliveredAt); }
+      if (kind === 'month') start = dateKey(new Date(deliveredAt.getFullYear(), deliveredAt.getMonth() - 1, 1, 12));
+      if (kind === 'year') start = dateKey(new Date(deliveredAt.getFullYear() - 1, 0, 1, 12));
+      const matching = rows.find((row) => row.kind === kind && row.period_start === start);
+      if (matching) await markReportNotificationRead(userId, matching.id);
+      router.push({ pathname: '/reports', params: { type: kind, ...(start ? { start } : {}) } } as never);
+      await Notifications.clearLastNotificationResponseAsync().catch(() => undefined);
+    };
+    const subscription = Notifications.addNotificationResponseReceivedListener((response) => { void openReports(response); });
+    void Notifications.getLastNotificationResponseAsync().then((response) => { if (response) void openReports(response); }).catch(() => undefined);
+    return () => subscription.remove();
+  }, [router, session?.user.id]);
 
   // 1. 初始化與監聽登入狀態
   useEffect(() => {
@@ -198,7 +237,7 @@ export default function RootLayout() {
       // 狀況 B：還沒登入，卻想偷看其他頁面 ➡️ 強制帶去登入頁
       router.replace('/login');
     }
-  }, [session, isInitialized, segments]);
+  }, [session, isInitialized, segments, router]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -208,6 +247,8 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
         <Stack.Screen name="settings" options={{ headerShown: false }} />
+        <Stack.Screen name="reports" options={{ headerShown: false }} />
+        <Stack.Screen name="notifications" options={{ headerShown: false }} />
       </Stack>
     </QueryClientProvider>
   );

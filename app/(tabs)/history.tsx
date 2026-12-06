@@ -3,7 +3,7 @@ import { Search, X } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, SectionList, Text, TextInput, TouchableOpacity, View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { SettingsButton, SyncIndicator, TransactionRow } from '../../components/ledger';
+import { NavigationActions, SyncIndicator, TransactionRow } from '../../components/ledger';
 import { useTransactions } from '../../hooks/useTransactions';
 import { toDateKey } from '../../services/dateUtils';
 import { Category, Transaction } from '../../type';
@@ -89,7 +89,7 @@ export default function HistoryScreen() {
             <Text className="text-3xl font-bold tracking-tight text-[#183C32]">历史记录</Text>
             <View className="mt-2"><SyncIndicator /></View>
           </View>
-          <SettingsButton />
+          <NavigationActions />
         </View>
         <SectionList
           className="mt-3"

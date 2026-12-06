@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { SettingsButton, SyncIndicator } from '../../components/ledger';
+import { NavigationActions, SyncIndicator } from '../../components/ledger';
 import { useTransactions } from '../../hooks/useTransactions';
 import { supabase } from '../../services/supabase';
 import { Category } from '../../type';
@@ -92,7 +92,7 @@ export default function CategoriesScreen() {
           <View className="mt-2"><SyncIndicator /></View>
         </View>
         <View className="flex-row items-center">
-          <SettingsButton />
+          <NavigationActions />
           <TouchableOpacity onPress={() => setMenuVisible(true)} className="ml-2 h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]" accessibilityLabel="账户菜单">
             <LogOut size={19} color="#183C32" />
           </TouchableOpacity>

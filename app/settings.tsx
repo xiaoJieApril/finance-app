@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { SyncIndicator } from '../components/ledger';
+import { NavigationActions, SyncIndicator } from '../components/ledger';
 import { useTransactions } from '../hooks/useTransactions';
 import { countMonthDayTypes, monthlyAllowanceTotal, MonthlySpendingBudget } from '../services/planningStore';
 
@@ -78,10 +78,11 @@ export default function SettingsScreen() {
             <TouchableOpacity onPress={() => router.back()} className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]" accessibilityLabel="返回">
               <ChevronLeft size={22} color="#183C32" />
             </TouchableOpacity>
-            <View>
+            <View className="flex-1">
               <Text className="text-2xl font-bold text-[#183C32]">设置</Text>
               <View className="mt-1"><SyncIndicator /></View>
             </View>
+            <NavigationActions />
           </View>
 
           <View className="mx-5 mt-3 rounded-[24px] border border-[#DCE7E0] bg-white p-5">

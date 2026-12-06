@@ -5,7 +5,7 @@ import Constants from 'expo-constants';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { SettingsButton, SyncIndicator, TransactionRow } from '../../components/ledger';
+import { NavigationActions, SyncIndicator, TransactionRow } from '../../components/ledger';
 import { useTransactions } from '../../hooks/useTransactions';
 import { toDateKey } from '../../services/dateUtils';
 import { MonthlySpendingBudget, PlannedExpense, PlannedExpenseLink } from '../../services/planningStore';
@@ -125,7 +125,7 @@ export default function LedgerScreen() {
             <Text className="text-3xl font-bold tracking-tight text-[#183C32]">我的账本</Text>
             <View className="mt-2"><SyncIndicator /></View>
           </View>
-          <SettingsButton />
+          <NavigationActions />
         </View>
 
         <View className="mt-5 rounded-[22px] border border-[#DCE7E0] bg-white px-4 py-4">
