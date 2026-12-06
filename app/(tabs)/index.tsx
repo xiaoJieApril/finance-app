@@ -5,7 +5,7 @@ import Constants from 'expo-constants';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { NavigationActions, SyncIndicator, TransactionRow } from '../../components/ledger';
+import { NavigationMenuButton, NotificationButton, SettingsButton, SyncIndicator, TransactionRow } from '../../components/ledger';
 import { useTransactions } from '../../hooks/useTransactions';
 import { toDateKey } from '../../services/dateUtils';
 import { MonthlySpendingBudget, PlannedExpense, PlannedExpenseLink } from '../../services/planningStore';
@@ -120,12 +120,14 @@ export default function LedgerScreen() {
   return (
     <SafeAreaView className="flex-1 bg-[#F4F7F4]" edges={['top']}>
       <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingBottom: 30 }} showsVerticalScrollIndicator={false}>
-        <View className="flex-row items-center justify-between pt-4">
-          <View>
+        <View className="flex-row items-center pt-4">
+          <NavigationMenuButton />
+          <View className="ml-3 flex-1">
             <Text className="text-3xl font-bold tracking-tight text-[#183C32]">我的账本</Text>
             <View className="mt-2"><SyncIndicator /></View>
           </View>
-          <NavigationActions />
+          <NotificationButton />
+          <View className="ml-2"><SettingsButton /></View>
         </View>
 
         <View className="mt-5 rounded-[22px] border border-[#DCE7E0] bg-white px-4 py-4">

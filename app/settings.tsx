@@ -1,9 +1,8 @@
 import { ChevronLeft, ChevronRight, ShieldCheck, Wallet } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { NavigationActions, SyncIndicator } from '../components/ledger';
+import { NavigationMenuButton, NotificationButton, SyncIndicator } from '../components/ledger';
 import { useTransactions } from '../hooks/useTransactions';
 import { countMonthDayTypes, monthlyAllowanceTotal, MonthlySpendingBudget } from '../services/planningStore';
 
@@ -12,7 +11,6 @@ const toMonthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth
 const money = (amount: number) => `RM ${amount.toFixed(2)}`;
 
 export default function SettingsScreen() {
-  const router = useRouter();
   const { userId, fetchZeroSpendSettings, fetchPlanning, toggleZeroSpend, updateHomeSettings, updateMonthlyBudget } = useTransactions();
   const [selectedMonth, setSelectedMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12));
   const [monthlyBudgetInput, setMonthlyBudgetInput] = useState('');
@@ -75,14 +73,12 @@ export default function SettingsScreen() {
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View className="flex-row items-center px-5 pb-3 pt-4">
-            <TouchableOpacity onPress={() => router.back()} className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]" accessibilityLabel="返回">
-              <ChevronLeft size={22} color="#183C32" />
-            </TouchableOpacity>
+            <View className="mr-3"><NavigationMenuButton /></View>
             <View className="flex-1">
               <Text className="text-2xl font-bold text-[#183C32]">设置</Text>
               <View className="mt-1"><SyncIndicator /></View>
             </View>
-            <NavigationActions />
+            <NotificationButton />
           </View>
 
           <View className="mx-5 mt-3 rounded-[24px] border border-[#DCE7E0] bg-white p-5">

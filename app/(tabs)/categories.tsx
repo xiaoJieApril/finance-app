@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { NavigationActions, SyncIndicator } from '../../components/ledger';
+import { NavigationMenuButton, NotificationButton, SettingsButton, SyncIndicator } from '../../components/ledger';
 import { useTransactions } from '../../hooks/useTransactions';
 import { supabase } from '../../services/supabase';
 import { Category } from '../../type';
@@ -86,13 +86,15 @@ export default function CategoriesScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#F4F7F4]" edges={['top']}>
-      <View className="flex-row items-center justify-between px-5 pb-2 pt-5">
-        <View>
+      <View className="flex-row items-center px-5 pb-2 pt-5">
+        <NavigationMenuButton />
+        <View className="ml-3 flex-1">
           <Text className="text-3xl font-bold tracking-tight text-[#183C32]">类别</Text>
           <View className="mt-2"><SyncIndicator /></View>
         </View>
         <View className="flex-row items-center">
-          <NavigationActions />
+          <NotificationButton />
+          <View className="ml-2"><SettingsButton /></View>
           <TouchableOpacity onPress={() => setMenuVisible(true)} className="ml-2 h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]" accessibilityLabel="账户菜单">
             <LogOut size={19} color="#183C32" />
           </TouchableOpacity>

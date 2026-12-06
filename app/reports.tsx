@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import { NavigationActions, SyncIndicator } from '../components/ledger';
+import { NavigationMenuButton, NotificationButton, SettingsButton, SyncIndicator } from '../components/ledger';
 import { useTransactions } from '../hooks/useTransactions';
 import { createReportCsv, createReportHtml, formatMoney, formatPeriod, periodFromStart, previousCompleteWeek, ReportKind, reportForPeriod, shiftPeriod } from '../services/reporting';
 import { Transaction } from '../type';
@@ -70,7 +70,7 @@ export default function ReportsScreen() {
 
   return <SafeAreaView className="flex-1 bg-[#F4F7F4]" edges={['top']}>
     <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingBottom: 36 }} showsVerticalScrollIndicator={false}>
-      <View className="flex-row items-center justify-between pt-4"><View><Text className="text-3xl font-bold tracking-tight text-[#183C32]">财务报告</Text><View className="mt-2"><SyncIndicator /></View></View><NavigationActions /></View>
+      <View className="flex-row items-center pt-4"><NavigationMenuButton /><View className="ml-3 flex-1"><Text className="text-3xl font-bold tracking-tight text-[#183C32]">财务报告</Text><View className="mt-2"><SyncIndicator /></View></View><NotificationButton /><View className="ml-2"><SettingsButton /></View></View>
       <Text className="mt-1 text-sm text-[#5D6D63]">查看支出趋势，导出月度或年度电子对账单</Text>
       <View className="mt-5 flex-row rounded-full bg-[#E7EEE9] p-1">{KINDS.map((item) => <TouchableOpacity key={item.value} onPress={() => { setKind(item.value); setPeriodStart(item.value === 'week' ? previousCompleteWeek().start : item.value === 'month' ? new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12) : new Date(new Date().getFullYear(), 0, 1, 12)); }} className={`flex-1 items-center rounded-full py-2.5 ${kind === item.value ? 'bg-[#183C32]' : ''}`}><Text className={`font-semibold ${kind === item.value ? 'text-white' : 'text-[#5D6D63]'}`}>{item.label}</Text></TouchableOpacity>)}</View>
       <View className="mt-4 rounded-[24px] border border-[#DCE7E0] bg-white p-5">

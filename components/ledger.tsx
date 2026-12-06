@@ -1,9 +1,12 @@
 import { BriefcaseBusiness, CarFront, Circle, Coffee, FileBarChart2, HeartPulse, House, Menu, Settings, ShoppingBag, Sparkles, Wallet, X, Bell } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import React from 'react';
 import { Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
 import { useSyncStore } from '../store/useSyncStore';
 import { Category, Transaction } from '../type';
+import { useTransactions } from '../hooks/useTransactions';
+import { getLocalReportNotifications } from '../services/reportNotifications';
 
 const palette = {
   ink: '#183C32',
@@ -38,17 +41,15 @@ export function SyncIndicator() {
   return <Text className="text-xs text-[#5D6D63]">已同步</Text>;
 }
 
-export function NavigationActions() {
+export function NavigationMenuButton() {
   const router = useRouter();
+  const pathname = usePathname();
   const [visible, setVisible] = React.useState(false);
-  const navigate = (path: string) => { setVisible(false); router.push(path as never); };
+  const navigate = (path: string) => { setVisible(false); if (pathname !== path) router.replace(path as never); };
   return (
-    <View className="flex-row items-center gap-2">
+    <>
       <TouchableOpacity onPress={() => setVisible(true)} accessibilityRole="button" accessibilityLabel="打开侧边导航" className="h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]">
         <Menu size={20} color={palette.ink} />
-      </TouchableOpacity>
-      <TouchableOpacity onPress={() => navigate('/settings')} accessibilityRole="button" accessibilityLabel="打开设置" className="h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]">
-        <Settings size={19} color={palette.ink} />
       </TouchableOpacity>
       <Modal visible={visible} transparent animationType="fade" onRequestClose={() => setVisible(false)}>
         <View className="flex-1 flex-row bg-black/35">
@@ -57,6 +58,7 @@ export function NavigationActions() {
               <View><Text className="text-2xl font-bold text-[#183C32]">理财账本</Text><Text className="mt-1 text-xs text-[#5D6D63]">导航菜单</Text></View>
               <TouchableOpacity onPress={() => setVisible(false)} className="h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]}"><X size={19} color={palette.ink} /></TouchableOpacity>
             </View>
+            <DrawerItem icon={<House size={20} color={palette.moss} />} label="回到账本" onPress={() => navigate('/')} />
             <DrawerItem icon={<FileBarChart2 size={20} color={palette.moss} />} label="财务报告" onPress={() => navigate('/reports')} />
             <DrawerItem icon={<Bell size={20} color={palette.moss} />} label="通知中心" onPress={() => navigate('/notifications')} />
             <DrawerItem icon={<Settings size={20} color={palette.moss} />} label="设置" onPress={() => navigate('/settings')} />
@@ -64,7 +66,27 @@ export function NavigationActions() {
           <Pressable accessibilityLabel="关闭侧边导航" onPress={() => setVisible(false)} className="flex-1" />
         </View>
       </Modal>
-    </View>
+    </>
+  );
+}
+
+export function SettingsButton() {
+  const router = useRouter();
+  const pathname = usePathname();
+  return <TouchableOpacity onPress={() => { if (pathname !== '/settings') router.replace('/settings' as never); }} accessibilityRole="button" accessibilityLabel="打开设置" className="h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]"><Settings size={19} color={palette.ink} /></TouchableOpacity>;
+}
+
+export function NotificationButton() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { userId } = useTransactions();
+  const inbox = useQuery({ queryKey: ['report-notifications', userId], enabled: Boolean(userId), queryFn: () => getLocalReportNotifications(userId!) });
+  const unreadCount = inbox.data?.filter((row) => !row.read_at).length ?? 0;
+  return (
+    <TouchableOpacity onPress={() => { if (pathname !== '/notifications') router.replace('/notifications' as never); }} accessibilityRole="button" accessibilityLabel={unreadCount ? `通知，${unreadCount} 条未读` : '通知'} className="relative h-10 w-10 items-center justify-center rounded-full bg-[#EAF1EC]">
+      <Bell size={19} color={palette.ink} />
+      {unreadCount > 0 && <View className="absolute -right-1 -top-1 min-h-[19px] min-w-[19px] items-center justify-center rounded-full border-2 border-[#F4F7F4] bg-[#B65C51] px-1"><Text className="text-[9px] font-bold text-white">{unreadCount > 99 ? '99+' : unreadCount}</Text></View>}
+    </TouchableOpacity>
   );
 }
 
